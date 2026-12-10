@@ -33,4 +33,8 @@ public abstract class MsaConsensusAlgorithm {
             MSA msa,
             double threshold
     );
+
+    public char getConsensusChar(MSA msa, int column) {
+        return 0;
+    }
 }

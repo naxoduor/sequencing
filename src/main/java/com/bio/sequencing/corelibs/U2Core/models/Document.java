@@ -2,10 +2,7 @@ package com.bio.sequencing.corelibs.U2Core.models;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class Document {
@@ -150,6 +147,46 @@ public class Document {
             lock.readLock().unlock();
         }
     }
+
+
+    public synchronized void addObjects(
+            List<GObject> newObjects) {
+
+        Objects.requireNonNull(newObjects);
+
+        // Validate everything before modifying the collection.
+        for (GObject object : newObjects) {
+
+            Objects.requireNonNull(object);
+
+            if (objects.contains(object)) {
+                throw new IllegalStateException(
+                        "Object already exists: " + object.getName()
+                );
+            }
+        }
+
+        // Check for duplicates within the incoming collection.
+        if (newObjects.stream().distinct().count()
+                != newObjects.size()) {
+            throw new IllegalArgumentException(
+                    "Duplicate objects in input collection"
+            );
+        }
+
+        objects.addAll(newObjects);
+    }
+
+    public synchronized boolean containsObject(
+            GObject object) {
+        return objects.contains(object);
+    }
+
+    public synchronized List<GObject> getObjects() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(objects));
+    }
+
 
     public void markModified() {
         modified = true;

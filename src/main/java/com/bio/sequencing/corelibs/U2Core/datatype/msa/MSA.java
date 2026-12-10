@@ -236,6 +236,25 @@ public class MSA {
         return new MSA(name, alphabet, copiedRows);
     }
 
+
+    public synchronized void replaceWith(MSA other) {
+
+        if (other == null) {
+            throw new IllegalArgumentException(
+                    "Alignment cannot be null");
+        }
+
+        rows.clear();
+
+        for (MSARow row : other.getRows()) {
+            rows.add(row.copy());
+        }
+
+        name = other.getName();
+        alphabet = other.getAlphabet();
+    }
+
+
     @Override
     public String toString() {
         return "MSA{" +
